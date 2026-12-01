@@ -1,0 +1,34 @@
+SiPinjamRuang — Paket revisi fitur
+
+1. Ekstrak ZIP ke folder baru, misalnya Downloads\SiPinjamRuang-Revisi.
+2. Buka NetBeans > File > Open Project, pilih folder SiPinjamRuang yang berisi build.xml.
+3. Pastikan NetBeans memakai Tomcat 9 dan JDK 17 atau lebih baru. Jika diminta server, pilih Tomcat 9 yang sudah terpasang.
+4. Buka src/java/config/Koneksi.java. Pertahankan nama database yang berisi data aktif kamu. Project ini mempertahankan URL sipinjamruangpsdku dari project yang dikirim. Periksa USER dan PASS sesuai MySQL lokal.
+5. Klik kanan project > Clean and Build, lalu Run.
+6. Jangan jalankan DummyDataGenerator.java lagi. Paket ini tidak membutuhkan pembuatan ulang 1.000 transaksi.
+
+Perbaikan di paket ini:
+- Filter dan urutan admin diterapkan di query SQL.
+- Keputusan Setujui/Tolak wajib mengikuti antrean prioritas global: butuh_komputer Ya, created_at paling awal, ID terkecil.
+- Tombol keputusan hanya aktif untuk Pending pada urutan teratas; backend mengulang validasi prioritas.
+- Jadwal kuliah tetap dan seluruh pengajuan mahasiswa pada tanggal homepage ditampilkan bersama.
+- Mahasiswa bisa mengetik jam mulai dan selesai (HH:mm); server memvalidasi rentang jam dan konflik.
+- Pesan bentrok kuliah dan petunjuk "Kelas Diliburkan" / "Pengganti" dipertahankan.
+- Halaman mahasiswa bebas-cache, tombol Refresh membaca ulang database, serta daftar pengajuan punya filter dan pengurutan.
+- Mahasiswa dapat melihat pengajuan sendiri atau seluruh pengajuan secara read-only; hanya dapat membatalkan pengajuan miliknya sendiri yang masih Pending.
+- Admin dapat menambahkan keterangan opsional saat menyetujui atau menolak; keterangan terlihat pada daftar admin dan mahasiswa.
+- Folder web/WEB-INF dan web.xml tersedia agar NetBeans mengenali deployment descriptor.
+- Brute Force dan Greedy tersedia untuk deteksi bentrok ruangan serta pemilihan prioritas antrean.
+- Algoritma aktif default-nya GREEDY; atur system property JVM Tomcat `-Dsipinjamruang.algorithm=BRUTE_FORCE` atau `GREEDY` untuk membandingkan keduanya.
+- Panduan detail, kompleksitas, metrik, dan uji mandiri tersedia di PANDUAN_PERBANDINGAN_ALGORITMA.md.
+
+Koneksi.java mencoba menambahkan kolom catatan_admin secara otomatis bila belum ada. Jika user MySQL tidak memiliki izin ALTER TABLE, pilih database aktif di HeidiSQL lalu jalankan sql/upgrade_catatan_admin.sql satu kali.
+
+Database tidak dihapus atau dibuat ulang oleh paket ini. Tetap cadangkan project sebelum mengganti versi.
+
+Revisi Tahap 1 (dashboard mahasiswa):
+- Riwayat pengajuan memakai pagination SQL 20 data per halaman (COUNT, LIMIT, OFFSET).
+- Mahasiswa hanya dapat melihat pengajuan milik akun yang sedang login; parameter myScope=all tidak lagi membuka data mahasiswa lain.
+- Filter tanggal pengajuan menggunakan rentang created_at yang ramah indeks.
+- Query daftar memilih kolom yang diperlukan, bukan SELECT p.*.
+- Detail perubahan dan instruksi uji ada di CATATAN_REVISI_TAHAP1.md.
